@@ -1,0 +1,104 @@
+{
+  "_note": "DRAFT prices in whole US dollars. Edit freely: the quote calculator and the checkout both read this file. 'monthly': true means billed every month.",
+  "currency": "usd",
+  "depositPercent": 50,
+  "rushPercent": 25,
+  "services": [
+    {
+      "id": "video",
+      "name": "Promo video from your footage",
+      "blurb": "Send us your clips. We cut a polished commercial or promo that sells.",
+      "options": [
+        { "id": "length", "type": "choice", "label": "Length", "choices": [
+          { "id": "s60", "label": "Up to 60 seconds", "price": 350 },
+          { "id": "m3", "label": "1 to 3 minutes", "price": 650 },
+          { "id": "m5", "label": "3 to 5 minutes", "price": 950 }
+        ] },
+        { "id": "captions", "type": "addon", "label": "Captions / subtitles", "price": 50 },
+        { "id": "music", "type": "addon", "label": "Original music track", "price": 150 },
+        { "id": "graphics", "type": "addon", "label": "Logo animation and motion graphics", "price": 150 },
+        { "id": "cutdowns", "type": "addon", "label": "Vertical and square versions for social", "price": 100 }
+      ]
+    },
+    {
+      "id": "reels",
+      "name": "Short-form social pack",
+      "blurb": "Reels, TikToks and Shorts cut from your footage, ready to post.",
+      "options": [
+        { "id": "count", "type": "choice", "label": "Clips", "choices": [
+          { "id": "c5", "label": "5 clips", "price": 400 },
+          { "id": "c10", "label": "10 clips", "price": 750 },
+          { "id": "c20", "label": "20 clips", "price": 1400 }
+        ] },
+        { "id": "captions", "type": "addon", "label": "Burned-in captions", "price": 75 }
+      ]
+    },
+    {
+      "id": "website",
+      "name": "Website",
+      "blurb": "A fast, mobile-first site built to turn visitors into customers.",
+      "options": [
+        { "id": "type", "type": "choice", "label": "Site", "choices": [
+          { "id": "landing", "label": "One-page landing site", "price": 750 },
+          { "id": "business", "label": "Business site (up to 5 pages)", "price": 1500 },
+          { "id": "store", "label": "Online store or booking site", "price": 2500 }
+        ] },
+        { "id": "pages", "type": "count", "label": "Extra pages", "price": 150, "max": 20 },
+        { "id": "copy", "type": "addon", "label": "We write the words for you", "price": 300 },
+        { "id": "care", "type": "addon", "label": "Hosting, updates and support", "price": 49, "monthly": true }
+      ]
+    },
+    {
+      "id": "shoot",
+      "name": "On-site production shoot",
+      "blurb": "Our crew films and photographs at your location.",
+      "options": [
+        { "id": "length", "type": "choice", "label": "Shoot", "choices": [
+          { "id": "half", "label": "Half day (up to 4 hours)", "price": 750 },
+          { "id": "full", "label": "Full day (up to 8 hours)", "price": 1400 }
+        ] },
+        { "id": "photos", "type": "addon", "label": "Edited photo set (25 images)", "price": 300 }
+      ]
+    },
+    {
+      "id": "ads",
+      "name": "Paid social ad management",
+      "blurb": "We build, run and optimize your Meta, TikTok and YouTube ads. Ad spend is paid to the platforms directly.",
+      "options": [
+        { "id": "setup", "type": "fixed", "label": "Campaign setup and tracking", "price": 500 },
+        { "id": "mgmt", "type": "fixed", "label": "Monthly ad management", "price": 600, "monthly": true }
+      ]
+    },
+    {
+      "id": "social",
+      "name": "Social media management",
+      "blurb": "Content calendar, posting and replies handled every week.",
+      "options": [
+        { "id": "plan", "type": "choice", "label": "Plan", "monthly": true, "choices": [
+          { "id": "p3", "label": "3 posts per week", "price": 600 },
+          { "id": "p5", "label": "5 posts per week", "price": 900 }
+        ] }
+      ]
+    }
+  ],
+  "presets": {
+    "launch": { "items": {
+      "shoot": { "on": true, "options": { "length": "half" } },
+      "reels": { "on": true, "options": { "count": "c10" } },
+      "ads": { "on": true }
+    } },
+    "growth": { "items": {
+      "video": { "on": true, "options": { "length": "m3", "cutdowns": true } },
+      "reels": { "on": true, "options": { "count": "c20", "captions": true } },
+      "ads": { "on": true },
+      "social": { "on": true, "options": { "plan": "p3" } }
+    } },
+    "partner": { "items": {
+      "shoot": { "on": true, "options": { "length": "full", "photos": true } },
+      "video": { "on": true, "options": { "length": "m3", "music": true, "graphics": true, "cutdowns": true } },
+      "website": { "on": true, "options": { "type": "business", "copy": true, "care": true } },
+      "ads": { "on": true },
+      "social": { "on": true, "options": { "plan": "p5" } }
+    } }
+  }
+}
