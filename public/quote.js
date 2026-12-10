@@ -1,6 +1,6 @@
 // Quote calculator: builds the service picker from pricing.json, shows a live price,
 // and starts checkout (or emails the quote) through /api/orders.
-import { computeQuote, money } from "./quote-core.js";
+import { computeQuote, money } from "./quote-core.js?v=3";
 
 const root = document.getElementById("calc");
 let pricing;

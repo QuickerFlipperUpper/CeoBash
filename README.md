@@ -24,6 +24,9 @@ operated by Pro Producer B Prod. LLC.
   - `pricing.json`: **all prices** (whole dollars). The calculator and the server's quote
     both read it, so editing this file and pushing changes prices everywhere.
   - `quote-core.js`: the quote math, shared by the browser and the API.
+  - Browsers keep CSS and JS for up to 4 hours (Cloudflare's browser cache setting), so
+    after changing `styles.css`, `quote.js` or `quote-core.js`, raise the `?v=` number where
+    they are referenced (`index.html`, and the import at the top of `quote.js`).
 - `api/`: Worker `moneymakersmen-api` on `moneymakersmen.org/api/*`, `www.moneymakersmen.org/api/*`
   and `portal.moneymakersmen.org`. Contact form, quotes and orders (D1 `moneymakersmen-orders`,
   schema in `api/schema.sql`), Stripe Checkout and webhook, the client portal with chunked

@@ -112,6 +112,8 @@ monthly hosting plan: nothing to build.
   `ffmpeg -i in.jpg -vf scale='min(1600,iw)':-2 -q:v 4 out.jpg`), a `<title>` and meta description.
   No made-up facts, prices, reviews or testimonials. Static only: no forms (use `tel:`,
   `sms:` and `mailto:` links).
+  Put CSS in a `<style>` tag (or link it as `style.css?v=<build time>`): browsers keep
+  separate CSS and JS files for 4 hours, so a rebuild would otherwise show the old look.
 - Publish: `m3.py site <ID> <name>` deploys it to https://<name>.moneymakersmen.org and pushes
   the files to GitHub. Open it and check it on a phone-sized viewport before review.
 
