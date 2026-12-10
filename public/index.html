@@ -161,7 +161,7 @@
           <p>Tell us about your business. We'll reply with ideas for content and ads that fit your goals and budget — no obligation.</p>
           <p>Prefer email? <a href="mailto:orders@moneymakersmen.org">orders@moneymakersmen.org</a></p>
         </div>
-        <form class="form" id="lead">
+        <form class="form" id="lead" action="/api/contact" method="post">
           <label>Name<input name="name" required autocomplete="name" /></label>
           <label>Business name<input name="business" required autocomplete="organization" /></label>
           <label>Email<input type="email" name="email" required autocomplete="email" /></label>
@@ -183,7 +183,9 @@
             </select>
           </label>
           <label>Anything else?<textarea name="notes" rows="3"></textarea></label>
+          <label class="hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off" /></label>
           <button class="btn" type="submit">Send my request</button>
+          <p class="status" id="lead-status" role="status" aria-live="polite"></p>
         </form>
       </div>
     </section>
@@ -201,12 +203,30 @@
     const m = document.querySelector('.menu'), n = document.getElementById('links');
     m.addEventListener('click', () => { const o = n.classList.toggle('open'); m.setAttribute('aria-expanded', o); });
     n.addEventListener('click', e => { if (e.target.tagName === 'A') { n.classList.remove('open'); m.setAttribute('aria-expanded', false); } });
-    document.getElementById('lead').addEventListener('submit', e => {
+    const f = document.getElementById('lead'), st = document.getElementById('lead-status'), btn = f.querySelector('button');
+    const show = (ok, msg) => {
+      st.className = 'status ' + (ok ? 'ok' : 'err');
+      st.textContent = msg;
+      if (!ok) st.insertAdjacentHTML('beforeend', ' Or email <a href="mailto:orders@moneymakersmen.org">orders@moneymakersmen.org</a>.');
+    };
+    f.addEventListener('submit', async e => {
       e.preventDefault();
-      const d = new FormData(e.target);
-      const body = [...d.entries()].map(([k, v]) => `${k}: ${v}`).join('\n');
-      location.href = 'mailto:orders@moneymakersmen.org?subject=' + encodeURIComponent('Growth plan request — ' + d.get('business')) + '&body=' + encodeURIComponent(body);
+      btn.disabled = true; btn.textContent = 'Sending…'; st.className = 'status'; st.textContent = '';
+      try {
+        const r = await fetch(f.action, { method: 'POST', body: new FormData(f), headers: { Accept: 'application/json' } });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || !j.ok) throw new Error(j.message || 'Something went wrong.');
+        f.reset();
+        show(true, "Thanks! Your request is in. We'll be in touch soon.");
+      } catch (err) {
+        show(false, err.message || 'Something went wrong.');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Send my request';
+      }
     });
+    // Result of a submission made without JavaScript (the server redirects back here).
+    const res = new URLSearchParams(location.search).get('lead');
+    if (res) show(res === 'sent', res === 'sent' ? "Thanks! Your request is in. We'll be in touch soon." : "Sorry, that didn't go through.");
   </script>
 </body>
 </html>

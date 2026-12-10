@@ -63,6 +63,10 @@ nav a:not(.btn){color:var(--dim);text-decoration:none;font-size:.95rem}nav a:not
 .form label{display:grid;gap:6px;font-size:.88rem;font-weight:600;color:var(--dim)}
 .form input,.form select,.form textarea{background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:12px;font:inherit}
 .form input:focus,.form select:focus,.form textarea:focus{outline:2px solid var(--gold);border-color:transparent}
+.form .btn:disabled{opacity:.6;cursor:wait}
+.form .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.status{font-size:.95rem;font-weight:600}.status:empty{display:none}
+.status.ok{color:var(--green)}.status.err{color:#ff8f8f}
 .foot{padding:30px 0;border-top:1px solid var(--line);color:var(--dim);font-size:.9rem}
 .foot-in{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 @media (max-width:900px){

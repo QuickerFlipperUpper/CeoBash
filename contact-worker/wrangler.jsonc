@@ -1,0 +1,25 @@
+{
+  // Contact form endpoint for moneymakersmen.org. The site itself is the
+  // Cloudflare Pages project "moneymakersmen-site" (served from ../public);
+  // these routes put this Worker in front of it for /api/contact only.
+  "name": "moneymakersmen-contact",
+  "account_id": "344fb7a176d5575ad51e45e6795521a7",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "moneymakersmen.org/api/contact", "zone_name": "moneymakersmen.org" },
+    { "pattern": "www.moneymakersmen.org/api/contact", "zone_name": "moneymakersmen.org" }
+  ],
+  // Sends through Cloudflare Email Service. books.moneymakersmen.org is the
+  // onboarded sending domain; this binding can only send to the leads inbox.
+  "send_email": [
+    { "name": "EMAIL", "destination_address": "orders@moneymakersmen.org" }
+  ],
+  // At most 5 submissions per minute from one IP address.
+  "ratelimits": [
+    { "name": "LIMITER", "namespace_id": "4201", "simple": { "limit": 5, "period": 60 } }
+  ],
+  "observability": { "enabled": true }
+}
