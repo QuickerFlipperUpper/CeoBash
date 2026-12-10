@@ -169,6 +169,16 @@ export async function balancePaid(env, order, amountCents) {
   ]);
 }
 
+export async function buildOnHold(env, order, note) {
+  const admin = await adminUrl(env, order.id);
+  await toOwner(env, {
+    subject: `Build on hold: ${oneLine(order.business)} (${order.id})`,
+    html: layout("A build needs you", `<p>The build for <b>${esc(order.business)}</b> stopped and needs your call.</p>${note ? `<p style="white-space:pre-wrap;background:#f4f5f8;border-radius:10px;padding:12px">${esc(note)}</p>` : ""}<p>Sort it out (for example, ask the client for better files), then tap Build again.</p>${button(admin, "Open order")}`),
+    text: `Build on hold for ${order.business} (${order.id}). ${note || ""}
+Open order: ${admin}`,
+  });
+}
+
 export async function ownerAlert(env, subject, text) {
   await toOwner(env, { subject, html: layout(subject, `<p>${esc(text)}</p>`), text });
 }

@@ -336,7 +336,7 @@ async function adminAction(env, ctx, order, action) {
   const quote = JSON.parse(order.quote_json);
   switch (action) {
     case "approve":
-      if (!["quote", "awaiting_payment", "paid", "submitted"].includes(order.status)) return "This order can't be approved from its current state.";
+      if (!["quote", "awaiting_payment", "paid", "submitted", "on_hold"].includes(order.status)) return "This order can't be approved from its current state.";
       await updateOrder(env, order.id, { status: "approved", approved_at: nowIso() });
       await logEvent(env, order.id, "approved", "owner");
       return "Approved. Your Mac will start the build at its next check.";
@@ -419,7 +419,7 @@ async function adminApi(request, env, ctx, rest, url) {
     const order = await getOrder(env, r[1]);
     if (!order) return json({ ok: false, message: "Not found." }, 404);
     const b = await request.json().catch(() => ({}));
-    const allowed = { building: ["approved", "building"], review: ["building", "approved"], approved: ["building"] };
+    const allowed = { building: ["approved", "building"], review: ["building", "approved"], approved: ["building"], on_hold: ["approved", "building"] };
     if (!allowed[b.status] || !allowed[b.status].includes(order.status)) return json({ ok: false, message: `Can't move from ${order.status} to ${b.status}.` }, 400);
     const fields = { status: b.status };
     if (b.preview_url) fields.preview_url = clean(b.preview_url, 300);
@@ -427,7 +427,26 @@ async function adminApi(request, env, ctx, rest, url) {
     await updateOrder(env, order.id, fields);
     await logEvent(env, order.id, `status_${b.status}`, clean(b.note, 500));
     if (b.status === "review") ctx.waitUntil(getOrder(env, order.id).then((o) => mail.previewReady(env, o)));
+    if (b.status === "on_hold") ctx.waitUntil(getOrder(env, order.id).then((o) => mail.buildOnHold(env, o, clean(b.note, 500))));
     return json({ ok: true });
+  }
+  // Remove an order and all its files (test orders, or a client asking to be forgotten).
+  if ((r = rest.match(/^orders\/(M3-[A-Z0-9]{6})\/purge$/)) && m === "POST") {
+    const b = await request.json().catch(() => ({}));
+    if (b.confirm !== r[1]) return json({ ok: false, message: "Send {\"confirm\": \"<order id>\"} to purge." }, 400);
+    let removed = 0, cursor;
+    do {
+      const page = await env.FILES.list({ prefix: `orders/${r[1]}/`, cursor });
+      if (page.objects.length) await env.FILES.delete(page.objects.map((o) => o.key));
+      removed += page.objects.length;
+      cursor = page.truncated ? page.cursor : undefined;
+    } while (cursor);
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM files WHERE order_id = ?").bind(r[1]),
+      env.DB.prepare("DELETE FROM events WHERE order_id = ?").bind(r[1]),
+      env.DB.prepare("DELETE FROM orders WHERE id = ?").bind(r[1]),
+    ]);
+    return json({ ok: true, removedFiles: removed });
   }
   // Deliverable uploads use the same multipart flow as client uploads.
   if ((r = rest.match(/^orders\/(M3-[A-Z0-9]{6})\/deliverables$/)) && m === "POST") {

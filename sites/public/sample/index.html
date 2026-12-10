@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sunday Oven Bakery (sample site by M3 Media)</title>
+  <meta name="description" content="A sample small-business website built by M3 Media. Sunday Oven is a made-up bakery." />
+  <meta name="robots" content="noindex" />
+  <style>
+    :root{--cream:#fff8ef;--dough:#f3e2c7;--crust:#b5651d;--ink:#2a1a0e;--dim:#6f5a48;--r:18px}
+    *{box-sizing:border-box;margin:0}
+    body{font:17px/1.6 Georgia,"Iowan Old Style",serif;background:var(--cream);color:var(--ink)}
+    a{color:inherit}
+    .note{background:#2a1a0e;color:#f3e2c7;font:600 14px/1.4 system-ui,sans-serif;text-align:center;padding:10px 16px}
+    .note a{color:#ffd677}
+    .wrap{width:min(1080px,92vw);margin:auto}
+    header{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+    .brand{font-size:1.4rem;font-weight:700;letter-spacing:-.01em}
+    .btn{display:inline-block;background:var(--crust);color:#fff;text-decoration:none;font:700 1rem system-ui,sans-serif;padding:14px 24px;border-radius:999px}
+    .btn.alt{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+    .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;padding:48px 0 72px}
+    h1{font-size:clamp(2.4rem,5.5vw,4.2rem);line-height:1.05;letter-spacing:-.02em;margin-bottom:18px}
+    .lead{font-size:1.2rem;color:var(--dim);max-width:46ch}
+    .cta{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0 14px}
+    .small{font:14px system-ui,sans-serif;color:var(--dim)}
+    .art{aspect-ratio:4/5;border-radius:28px;background:radial-gradient(circle at 30% 25%,#ffd9a0,transparent 40%),radial-gradient(circle at 70% 70%,#c9772f,transparent 45%),linear-gradient(160deg,#f6d7a7,#b5651d);box-shadow:0 30px 60px rgba(90,50,10,.25);display:grid;place-items:end start;padding:24px}
+    .art span{background:rgba(255,248,239,.9);border-radius:12px;padding:10px 14px;font:600 14px system-ui,sans-serif}
+    section{padding:64px 0}
+    .band{background:var(--dough)}
+    h2{font-size:clamp(1.8rem,3.5vw,2.6rem);letter-spacing:-.01em;margin-bottom:24px}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+    .card{background:#fff;border-radius:var(--r);padding:26px;box-shadow:0 8px 24px rgba(90,50,10,.08)}
+    .card h3{font-size:1.25rem;margin-bottom:6px}
+    .card p{color:var(--dim)}
+    .price{font:700 1.1rem system-ui,sans-serif;color:var(--crust);margin-top:12px}
+    .why{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:14px 28px;max-width:860px}
+    .why li::before{content:"✓ ";color:var(--crust);font-weight:700}
+    .visit{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}
+    .hours{font-family:system-ui,sans-serif;width:100%;border-collapse:collapse}
+    .hours td{padding:8px 0;border-bottom:1px solid #e6d3b6}.hours td:last-child{text-align:right}
+    footer{padding:32px 0 100px;color:var(--dim);font:14px system-ui,sans-serif}
+    .call{display:none}
+    @media (max-width:820px){
+      .hero,.visit{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.why{grid-template-columns:1fr}
+      .art{aspect-ratio:16/10}
+      .call{display:block;position:fixed;left:4vw;right:4vw;bottom:14px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+    }
+  </style>
+</head>
+<body>
+  <p class="note">Sample website built by M3 Media. Sunday Oven is a made-up business. <a href="https://moneymakersmen.org/#quote">Get a site like this</a></p>
+  <div class="wrap">
+    <header>
+      <span class="brand">Sunday Oven</span>
+      <a class="btn alt" href="tel:+15550100123">Call to order</a>
+    </header>
+    <div class="hero">
+      <div>
+        <h1>Fresh bread and pastries, out of the oven every morning at 7.</h1>
+        <p class="lead">Order ahead for pickup, or book a custom cake for your next celebration. Small batches, real butter, no shortcuts.</p>
+        <div class="cta">
+          <a class="btn" href="sms:+15550100123?&body=Hi!%20I'd%20like%20to%20order%3A%20">Text your order</a>
+          <a class="btn alt" href="#menu">See the menu</a>
+        </div>
+        <p class="small">Pickup ready in 20 minutes · Custom cakes with 48 hours' notice</p>
+      </div>
+      <div class="art" role="img" aria-label="Golden loaves of bread"><span>Today: sourdough, cinnamon rolls, lemon tarts</span></div>
+    </div>
+  </div>
+
+  <section class="band" id="menu">
+    <div class="wrap">
+      <h2>Customer favorites</h2>
+      <div class="grid">
+        <article class="card"><h3>Country sourdough</h3><p>Two-day ferment, crackly crust, soft open crumb.</p><p class="price">$9</p></article>
+        <article class="card"><h3>Cinnamon rolls</h3><p>Brown-butter glaze. Sold by the half dozen.</p><p class="price">$18 / 6</p></article>
+        <article class="card"><h3>Celebration cakes</h3><p>Designed with you, from birthdays to weddings.</p><p class="price">From $45</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Why neighbors keep coming back</h2>
+      <ul class="why">
+        <li>Baked fresh every morning, never frozen</li>
+        <li>Order by text: no app, no account</li>
+        <li>Local flour and seasonal fruit</li>
+        <li>Custom cakes designed with you</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap visit">
+      <div>
+        <h2>Visit us</h2>
+        <p>123 Example Street, Your Town</p>
+        <p class="small" style="margin-top:8px">Free parking in the back lot.</p>
+        <div class="cta"><a class="btn" href="tel:+15550100123">Call (555) 010-0123</a></div>
+      </div>
+      <table class="hours" aria-label="Opening hours">
+        <tr><td>Tuesday – Friday</td><td>7am – 3pm</td></tr>
+        <tr><td>Saturday – Sunday</td><td>7am – 1pm</td></tr>
+        <tr><td>Monday</td><td>Closed</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <footer class="wrap">Sample site by <a href="https://moneymakersmen.org/">M3 Media</a>. Business, address and phone number are made up.</footer>
+  <a class="btn call" href="tel:+15550100123">Call to order</a>
+</body>
+</html>

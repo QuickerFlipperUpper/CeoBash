@@ -43,7 +43,7 @@ ${paid ? `<tr class="t"><td>Paid so far</td><td class="r" style="color:var(--gre
 </table>`;
 }
 
-const IN_PRODUCTION = ["approved", "building", "review", "delivered", "complete"];
+const IN_PRODUCTION = ["approved", "building", "on_hold", "review", "delivered", "complete"];
 
 function steps(order) {
   const s = [
@@ -70,7 +70,7 @@ const BRIEF_FIELDS = [
 export function portalPage({ order, quote, files, brief, stripeOn, justPaid }) {
   const uploads = files.filter((f) => f.role === "upload" && f.complete);
   const deliverables = files.filter((f) => f.role === "deliverable" && f.complete);
-  const canUpload = !IN_PRODUCTION.includes(order.status) && order.status !== "cancelled";
+  const canUpload = (!IN_PRODUCTION.includes(order.status) || order.status === "on_hold") && order.status !== "cancelled";
   const balanceDue = quote.oneTime - quote.deposit;
   const first = esc(String(order.client_name).split(" ")[0]);
   const dl = (f) => `/api/portal/${order.id}/files/${f.id}?t=${encodeURIComponent(order.token)}`;
@@ -162,7 +162,7 @@ export function messagePage(title, text) {
 
 const STATUS_LABEL = {
   quote: "Quote (not paid)", awaiting_payment: "At checkout", paid: "Deposit paid, waiting for files", submitted: "Files submitted",
-  approved: "Approved, waiting for the Mac to build", building: "Building now", review: "Ready for your review",
+  approved: "Approved, waiting for the Mac to build", building: "Building now", on_hold: "On hold: the build needs you", review: "Ready for your review",
   delivered: "Delivered to client", complete: "Complete", cancelled: "Cancelled",
 };
 
@@ -173,7 +173,7 @@ export function adminPage({ order, quote, files, brief, events, sig, flash }) {
     `<form method="post" style="display:inline"><input type="hidden" name="sig" value="${sig}"><input type="hidden" name="action" value="${action}"><button class="${cls}"${confirmText ? ` onclick="return confirm('${esc(confirmText)}')"` : ""}>${esc(label)}</button></form>`;
   const s = order.status;
   const actions = [
-    ["paid", "submitted", "quote"].includes(s) ? act("approve", "Approve and build", "btn", order.deposit_paid ? "" : "No deposit recorded. Approve anyway?") : "",
+    ["paid", "submitted", "quote", "awaiting_payment", "on_hold"].includes(s) ? act("approve", s === "on_hold" ? "Build again" : "Approve and build", "btn", order.deposit_paid ? "" : "No deposit recorded. Approve anyway?") : "",
     s === "review" ? act("deliver", "Send to client") : "",
     s === "review" ? act("rebuild", "Rebuild", "btn ghost") : "",
     !order.deposit_paid ? act("mark_deposit", "Mark deposit paid (cash, Cash App...)", "btn ghost") : "",
@@ -182,6 +182,7 @@ export function adminPage({ order, quote, files, brief, events, sig, flash }) {
   ].filter(Boolean).join(" ");
   const body = `<p class="dim">Owner view · ${esc(order.id)}</p><h1>${esc(order.business)}</h1>
 <p>${esc(order.client_name)} · <a href="mailto:${esc(order.client_email)}">${esc(order.client_email)}</a>${order.phone ? ` · <a href="tel:${esc(order.phone)}">${esc(order.phone)}</a>` : ""}</p>
+<p class="dim"><a href="/o/${esc(order.id)}?t=${encodeURIComponent(order.token)}">Client's project page</a> (upload files for them, or resend them this link)</p>
 ${flash ? `<p class="note">${esc(flash)}</p>` : ""}
 <div class="card"><div class="row"><span class="pill">${esc(STATUS_LABEL[s] || s)}</span><span class="pill">${order.deposit_paid ? "Deposit paid" : "Deposit not paid"}</span><span class="pill">${order.balance_paid ? "Balance paid" : "Balance open"}</span><span class="pill">Paid ${money((order.paid_cents || 0) / 100)}</span></div>
 ${order.preview_url ? `<p style="margin-top:12px">Preview: <a href="${esc(order.preview_url)}" target="_blank" rel="noopener">${esc(order.preview_url)}</a></p>` : ""}
