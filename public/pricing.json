@@ -70,6 +70,17 @@
       ]
     },
     {
+      "id": "musicprod",
+      "name": "Music production (Ol Bo studio)",
+      "blurb": "Vocal production and full songs for artists, produced by Ol Bo.",
+      "options": [
+        { "id": "package", "type": "choice", "label": "Package", "choices": [
+          { "id": "vocals2", "label": "Vocal production (2 songs)", "price": 150 },
+          { "id": "bundle", "label": "Full song bundle", "price": 420 }
+        ] }
+      ]
+    },
+    {
       "id": "social",
       "name": "Social media management",
       "blurb": "Content calendar, posting and replies handled every week.",
