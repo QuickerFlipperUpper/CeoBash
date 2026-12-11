@@ -26,6 +26,12 @@ python3 ~/CeoBash/builder/m3.py hold M3-XXXXXX --note "what's wrong and what to 
 - Disk is tight (check `df -h /`; keep 8 GB free). Work in `~/M3Orders/<ID>/work`, put only
   finished files in `out/`, and delete big intermediates as you go.
 - One order per run. After `review` or `hold`, stop.
+- **Music production (`musicprod`) is never built here.** The owner records and produces it
+  himself. If an order includes it, hold the order right away with the note "Music production
+  order: book the session with the client and produce it yourself, then deliver and send it for
+  review." Build nothing else in that order until the owner taps Build again.
+- When you send an order for review, pass `--preview` only with the client's own link (their
+  site or a preview of their work). Never the M3 Media homepage: the API refuses it.
 
 ## 1. Read the order and check the files (about 5 minutes)
 

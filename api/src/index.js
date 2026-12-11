@@ -5,7 +5,7 @@
 import { computeQuote } from "../../public/quote-core.js";
 import {
   json, html, clean, oneLine, EMAIL_RE, nowIso, randomToken, newOrderId, newFileId, safeEqual,
-  adminSig, getOrder, getFiles, updateOrder, logEvent, setSetting, loadPricing, cleanSelection, portalUrl,
+  adminSigValid, adminExp, adminSig, adminUrl, getOrder, getFiles, updateOrder, logEvent, setSetting, loadPricing, cleanSelection, portalUrl,
 } from "./lib.js";
 import * as mail from "./email.js";
 import { stripeEnabled, createCheckout, verifyStripeEvent, setupWebhook } from "./stripe.js";
@@ -251,6 +251,7 @@ async function portalApi(request, env, ctx, id, rest, url) {
   if ((r = rest.match(/^files\/([a-f0-9]{20})$/)) && m === "GET") {
     const f = await env.DB.prepare("SELECT * FROM files WHERE id = ? AND order_id = ? AND complete = 1").bind(r[1], id).first();
     if (!f) return json({ ok: false, message: "File not found." }, 404);
+    if (f.role === "deliverable" && balanceOwed(order)) return json({ ok: false, message: "Pay the remaining balance on your project page to download your finished files." }, 402);
     return streamFile(env, f);
   }
 
@@ -314,21 +315,27 @@ async function streamFile(env, f) {
 
 async function adminView(request, env, ctx, id, url) {
   const order = await getOrder(env, id);
-  const expected = await adminSig(env, id);
   let sig = url.searchParams.get("sig");
+  let exp = url.searchParams.get("exp");
   let form = null;
   if (request.method === "POST") {
     form = await request.formData();
     sig = form.get("sig");
+    exp = form.get("exp");
   }
-  if (!order || !safeEqual(sig, expected)) return html(messagePage("Not found", "This link isn't valid."), 404);
+  if (!order || !(await adminSigValid(env, id, sig, exp))) {
+    return html(messagePage("Link expired", "This order link is old or not valid. Open the newest email about this order, or ask Claude for a fresh link."), 404);
+  }
+  // Each visit gets a fresh 14 day signature for the page's buttons and downloads.
+  const pageExp = adminExp();
+  const expected = await adminSig(env, id, pageExp);
   let flash = "";
   if (form) flash = await adminAction(env, ctx, order, String(form.get("action") || ""));
   const fresh = await getOrder(env, id);
   const { results: events } = await env.DB.prepare("SELECT * FROM events WHERE order_id = ? ORDER BY id DESC LIMIT 50").bind(id).all();
   return html(adminPage({
     order: fresh, quote: JSON.parse(fresh.quote_json), files: await getFiles(env, id), brief: JSON.parse(fresh.brief_json || "{}"),
-    events: events || [], sig: expected, flash,
+    events: events || [], sig: expected, exp: pageExp, flash,
   }));
 }
 
@@ -373,7 +380,7 @@ async function adminAction(env, ctx, order, action) {
 }
 
 async function adminFile(env, id, fileId, url) {
-  if (!safeEqual(url.searchParams.get("sig"), await adminSig(env, id))) return new Response("Not found", { status: 404 });
+  if (!(await adminSigValid(env, id, url.searchParams.get("sig"), url.searchParams.get("exp")))) return new Response("Not found", { status: 404 });
   const f = await env.DB.prepare("SELECT * FROM files WHERE id = ? AND order_id = ? AND complete = 1").bind(fileId, id).first();
   if (!f) return new Response("Not found", { status: 404 });
   return streamFile(env, f);
@@ -407,7 +414,7 @@ async function adminApi(request, env, ctx, rest, url) {
       ok: true,
       order: { ...safe, selection: JSON.parse(order.selection_json), quote: JSON.parse(order.quote_json), brief: JSON.parse(order.brief_json || "{}") },
       files: (await getFiles(env, order.id)).filter((f) => f.complete).map(({ upload_id, ...f }) => f),
-      adminUrl: `${env.PORTAL_ORIGIN}/admin/o/${order.id}?sig=${await adminSig(env, order.id)}`,
+      adminUrl: await adminUrl(env, order.id),
     });
   }
   if ((r = rest.match(/^files\/([a-f0-9]{20})$/)) && m === "GET") {
@@ -422,7 +429,11 @@ async function adminApi(request, env, ctx, rest, url) {
     const allowed = { building: ["approved", "building"], review: ["building", "approved"], approved: ["building"], on_hold: ["approved", "building"] };
     if (!allowed[b.status] || !allowed[b.status].includes(order.status)) return json({ ok: false, message: `Can't move from ${order.status} to ${b.status}.` }, 400);
     const fields = { status: b.status };
-    if (b.preview_url) fields.preview_url = clean(b.preview_url, 300);
+    if (b.preview_url) {
+      const preview = clientLink(env, b.preview_url);
+      if (!preview) return json({ ok: false, message: "preview_url must be the client's own https link (their site or a preview), not the M3 Media homepage." }, 400);
+      fields.preview_url = preview;
+    }
     if (b.site_slug) fields.site_slug = clean(b.site_slug, 63);
     await updateOrder(env, order.id, fields);
     await logEvent(env, order.id, `status_${b.status}`, clean(b.note, 500));
@@ -474,4 +485,22 @@ async function adminApi(request, env, ctx, rest, url) {
     return json({ ok: true, webhook: ep.id, livemode: ep.livemode });
   }
   return json({ ok: false, message: "Not found." }, 404);
+}
+
+// The client still owes the delivery balance (downloads stay locked until it's paid).
+function balanceOwed(order) {
+  if (order.balance_paid) return false;
+  const quote = JSON.parse(order.quote_json || "{}");
+  return (quote.oneTime || 0) - (quote.deposit || 0) > 0;
+}
+
+// A link we may show a client as theirs: https, and not our own homepage.
+function clientLink(env, value) {
+  let u;
+  try { u = new URL(clean(value, 300)); } catch { return null; }
+  if (u.protocol !== "https:") return null;
+  const own = new URL(env.SITE_ORIGIN).hostname.replace(/^www\./, "");
+  const host = u.hostname.replace(/^www\./, "");
+  if (host === own && (u.pathname === "/" || u.pathname === "")) return null;
+  return u.toString();
 }

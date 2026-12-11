@@ -72,6 +72,7 @@ export function portalPage({ order, quote, files, brief, stripeOn, justPaid }) {
   const deliverables = files.filter((f) => f.role === "deliverable" && f.complete);
   const canUpload = (!IN_PRODUCTION.includes(order.status) || order.status === "on_hold") && order.status !== "cancelled";
   const balanceDue = quote.oneTime - quote.deposit;
+  const locked = !order.balance_paid && balanceDue > 0;
   const first = esc(String(order.client_name).split(" ")[0]);
   const dl = (f) => `/api/portal/${order.id}/files/${f.id}?t=${encodeURIComponent(order.token)}`;
   const size = (n) => (n > 1e9 ? (n / 1e9).toFixed(1) + " GB" : n > 1e6 ? (n / 1e6).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1e3)) + " KB");
@@ -86,9 +87,10 @@ ${stripeOn ? `<p style="margin-top:14px"><button class="btn" data-pay="deposit">
   }
   if (["delivered", "complete"].includes(order.status)) {
     action += `<div class="card"><h2>Your finished work</h2>
-${order.preview_url ? `<p>Live link: <a href="${esc(order.preview_url)}" target="_blank" rel="noopener">${esc(order.preview_url)}</a></p>` : ""}
-<ul class="files">${deliverables.map((f) => `<li><span>${esc(f.name)} <span class="dim">${size(f.size || 0)}</span></span><a href="${dl(f)}">Download</a></li>`).join("") || `<li class="dim">Files will appear here.</li>`}</ul>
-${!order.balance_paid && balanceDue > 0 ? (stripeOn ? `<p style="margin-top:14px"><button class="btn" data-pay="balance">Pay remaining ${money(balanceDue)}</button></p>` : `<p class="note warn">Remaining balance: ${money(balanceDue)}. We'll send a payment link.</p>`) : ""}
+${order.preview_url ? `<p>${order.site_slug ? "Your live site" : "Preview"}: <a href="${esc(order.preview_url)}" target="_blank" rel="noopener">${esc(order.preview_url)}</a></p>` : ""}
+${locked ? `<p class="dim">Your downloads unlock as soon as the remaining balance of ${money(balanceDue)} is paid.</p>` : ""}
+<ul class="files">${deliverables.map((f) => `<li><span>${esc(f.name)} <span class="dim">${size(f.size || 0)}</span></span>${locked ? `<span class="dim">Locked</span>` : `<a href="${dl(f)}">Download</a>`}</li>`).join("") || `<li class="dim">Files will appear here.</li>`}</ul>
+${locked ? (stripeOn ? `<p style="margin-top:14px"><button class="btn" data-pay="balance">Pay remaining ${money(balanceDue)}</button></p>` : `<p class="note warn">Remaining balance: ${money(balanceDue)}. We'll send a payment link.</p>`) : ""}
 </div>`;
   } else if (IN_PRODUCTION.includes(order.status)) {
     action += `<div class="card"><h2>We're building your project</h2><p class="dim">You'll get an email the moment it's ready.</p></div>`;
@@ -166,11 +168,11 @@ const STATUS_LABEL = {
   delivered: "Delivered to client", complete: "Complete", cancelled: "Cancelled",
 };
 
-export function adminPage({ order, quote, files, brief, events, sig, flash }) {
-  const f = (file) => `/admin/o/${order.id}/files/${file.id}?sig=${sig}`;
+export function adminPage({ order, quote, files, brief, events, sig, exp, flash }) {
+  const f = (file) => `/admin/o/${order.id}/files/${file.id}?exp=${exp}&sig=${sig}`;
   const list = (role) => files.filter((x) => x.role === role && x.complete).map((x) => `<li><span>${esc(x.name)} <span class="dim">${esc(x.kind || "")}</span></span><a href="${f(x)}">Download</a></li>`).join("") || `<li class="dim">None</li>`;
   const act = (action, label, cls = "btn", confirmText = "") =>
-    `<form method="post" style="display:inline"><input type="hidden" name="sig" value="${sig}"><input type="hidden" name="action" value="${action}"><button class="${cls}"${confirmText ? ` onclick="return confirm('${esc(confirmText)}')"` : ""}>${esc(label)}</button></form>`;
+    `<form method="post" style="display:inline"><input type="hidden" name="sig" value="${sig}"><input type="hidden" name="exp" value="${exp}"><input type="hidden" name="action" value="${action}"><button class="${cls}"${confirmText ? ` onclick="return confirm('${esc(confirmText)}')"` : ""}>${esc(label)}</button></form>`;
   const s = order.status;
   const actions = [
     ["paid", "submitted", "quote", "awaiting_payment", "on_hold"].includes(s) ? act("approve", s === "on_hold" ? "Build again" : "Approve and build", "btn", order.deposit_paid ? "" : "No deposit recorded. Approve anyway?") : "",
