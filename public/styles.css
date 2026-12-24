@@ -143,3 +143,35 @@ nav a:not(.btn){color:var(--dim);text-decoration:none;font-size:.95rem}nav a:not
   .svc-head{grid-template-columns:auto 1fr}.from{grid-column:2}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+.music-feature{display:grid;grid-template-columns:1fr 43%;align-items:center;gap:5%;padding:clamp(30px,5vw,78px);border-radius:24px;overflow:hidden;background:radial-gradient(ellipse at 77% 85%,#433653,transparent 55%),var(--bg2);border:1px solid var(--line)}
+.music-feature p,.artist-list p{color:var(--dim)}
+.music-account{display:inline-block;min-height:44px;font-size:.95rem;font-weight:650;text-underline-offset:5px}
+.albumStack{display:flex;justify-content:center;align-items:center;min-width:0}
+.albumStack img{width:62%;height:auto;box-shadow:0 13px 36px #0009}
+.albumStack img:first-child{transform:rotate(-12deg) translate(60%,9%)}
+.albumStack img:last-child{transform:rotate(12deg) translate(-60%,9%)}
+.albumStack img:nth-child(2){z-index:1}
+.music-hero{background:linear-gradient(90deg,#07090fea 6%,#07090fc9 40%,#07090f33 90%),url('https://ceobash.moneymakersmen.org/engineer.webp') 64% center/cover}
+.music-hero .wrap{padding-block:clamp(70px,9vw,140px)}
+.music-hero .lead{max-width:29em;color:#eee}
+.music-hero h1{max-width:11em}
+.music-hero .btn-ghost{background:#07090fa8;border-color:#ffffff77}
+.artist-list{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.artist-list a{background:var(--bg2);color:var(--text);border:1px solid var(--line);text-decoration:none;overflow:hidden;border-radius:16px;display:flex;flex-direction:column}
+.artist-list img{display:block;width:100%;aspect-ratio:1.5;object-fit:cover;object-position:74% center}
+.artist-list h3{margin:26px 25px 10px;font-size:1.45rem}
+.artist-list p{padding:0 25px 26px;line-height:1.55}
+.artist-list strong{margin:auto 25px 25px;color:var(--gold2)}
+.artist-list a:hover{border-color:var(--gold)}
+.music-logins a{display:block;min-height:48px;padding:8px 0;font-weight:650}
+.music-logins p{margin-bottom:14px}
+@media(max-width:960px){.music-feature{grid-template-columns:1fr 40%;gap:3%}.artist-list{grid-template-columns:1fr 1fr}.artist-list a:last-child{grid-column:1/-1}.artist-list a:last-child img{max-height:300px}}
+@media(max-width:730px){
+ .music-feature,.artist-list{grid-template-columns:1fr;gap:18px}
+ .albumStack{grid-row:1;width:84%;margin:28px auto 22px}
+ .music-hero{background-position:72% center}
+ .music-hero .lead{text-shadow:0 2px 9px #000;font-size:1rem}
+ .music-feature .cta-row{gap:10px}
+ .music-feature .btn{font-size:.92rem;padding:10px 15px}
+ .music-head .btn{font-size:.82rem;padding:8px 13px}
+}
