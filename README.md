@@ -5,7 +5,7 @@ operated by Pro Producer B Prod. LLC.
 
 ## How an order flows
 
-1. A visitor builds a quote in the calculator on the homepage (`#quote`) and pays the
+1. A visitor builds a quote in the calculator on the homepage or `/packages` (`#quote`) and pays the
    deposit through Stripe Checkout (card, Apple Pay, Google Pay). Until Stripe is set up,
    the quote is emailed instead and the order waits for payment.
 2. They get a private project page on `portal.moneymakersmen.org`: upload footage, photos
@@ -25,7 +25,7 @@ operated by Pro Producer B Prod. LLC.
     both read it, so editing this file and pushing changes prices everywhere.
   - `quote-core.js`: the quote math, shared by the browser and the API.
   - Browsers keep CSS and JS for up to 4 hours (Cloudflare's browser cache setting), so
-    after changing `styles.css`, `quote.js` or `quote-core.js`, raise the `?v=` number where
+    after changing `styles.css`, `quote.js` or `quote-core.js`, raise the `?v=` number in every page where
     they are referenced (`index.html`, and the import at the top of `quote.js`).
 - `api/`: Worker `moneymakersmen-api` on `moneymakersmen.org/api/*`, `www.moneymakersmen.org/api/*`
   and `portal.moneymakersmen.org`. Contact form, quotes and orders (D1 `moneymakersmen-orders`,

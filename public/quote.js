@@ -9,7 +9,7 @@ try {
   if (!res.ok) throw new Error(`pricing.json ${res.status}`);
   pricing = await res.json();
 } catch (err) {
-  root.innerHTML = `<p class="status err">Prices didn't load. Refresh the page, or <a href="#contact">ask us for a quote</a>.</p>`;
+  root.innerHTML = `<p class="status err">Prices didn't load. Refresh the page, or <a href="/#contact">ask us for a quote</a>.</p>`;
   throw err;
 }
 root.textContent = "";
@@ -204,7 +204,13 @@ document.querySelectorAll("[data-preset-price]").forEach((node) => {
   node.textContent = [q.oneTime && money(q.oneTime), q.monthly && `${money(q.monthly)}/mo`].filter(Boolean).join(" + ");
 });
 
+// Links such as /packages?add=website#quote open with that service already picked.
+const add = new URLSearchParams(location.search).get("add");
+for (const card of list.children) if (card.dataset.id === add) card.querySelector("[data-on]").checked = true;
+
 render();
+// The calculator is taller than its placeholder, so line the page up again once it has loaded.
+if (location.hash === "#quote") document.getElementById("quote").scrollIntoView({ behavior: "instant" });
 fetch("/api/config")
   .then((r) => r.json())
   .then((j) => {

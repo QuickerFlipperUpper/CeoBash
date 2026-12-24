@@ -175,3 +175,27 @@ nav a:not(.btn){color:var(--dim);text-decoration:none;font-size:.95rem}nav a:not
  .music-feature .btn{font-size:.92rem;padding:10px 15px}
  .music-head .btn{font-size:.82rem;padding:8px 13px}
 }
+/* inner pages */
+nav a[aria-current=page]:not(.btn){color:var(--gold2)}
+.page-hero{padding:clamp(56px,8vw,104px) 0 clamp(44px,6vw,76px);background:radial-gradient(circle at 85% 0,rgba(245,184,61,.16),transparent 50%);border-bottom:1px solid var(--line)}
+.page-hero h1{font-size:clamp(2.3rem,5vw,3.8rem);max-width:16em}
+.jump{display:flex;position:static;flex-direction:row;flex-wrap:wrap;gap:10px;margin-top:30px;padding:0;border:0;background:none}
+nav.jump a:not(.btn){border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 16px;font-size:.92rem;color:var(--text)}
+nav.jump a:hover{border-color:var(--gold)}
+.services{display:grid;gap:22px}
+.service{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(24px,5vw,64px);background:var(--card);border:1px solid var(--line);border-radius:24px;padding:clamp(24px,4vw,46px);scroll-margin-top:90px}
+.service h2{font-size:clamp(1.5rem,2.8vw,2.1rem);margin-bottom:14px}
+.service p{color:var(--dim)}.service .out{color:var(--green);font-weight:600;font-size:.92rem}
+.service h3{font-size:1rem}
+.service ul{list-style:none;padding:0;color:var(--dim)}.service li{padding:7px 0;border-bottom:1px solid var(--line);font-size:.96rem}
+.service-buy{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-top:20px}
+.service .price{color:var(--gold2);margin:0;font-size:1.3rem}
+.timeline{list-style:none;padding:0;max-width:820px;counter-reset:step}
+.timeline li{counter-increment:step;position:relative;padding:0 0 52px 84px}
+.timeline li::before{content:counter(step);position:absolute;left:0;top:0;width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:var(--gold);color:#120d00;font-weight:800;font-size:1.3rem}
+.timeline li:not(:last-child)::after{content:"";position:absolute;left:25px;top:62px;bottom:10px;width:2px;background:var(--line)}
+.timeline li:last-child{padding-bottom:0}
+.timeline h2{font-size:1.6rem;margin-bottom:10px;padding-top:10px}.timeline p{color:var(--dim)}.timeline .note{color:var(--text);font-weight:600}
+.closing{display:flex;align-items:center;justify-content:space-between;gap:36px;flex-wrap:wrap}.closing .h2{margin-top:0;margin-bottom:12px}
+@media (max-width:900px){.service{grid-template-columns:1fr}.page-foot{padding-bottom:30px}}
+@media (max-width:560px){.timeline li{padding-left:68px}}
