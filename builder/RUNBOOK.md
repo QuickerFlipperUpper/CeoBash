@@ -91,7 +91,8 @@ Count option `c5`, `c10`, `c20` = 5, 10 or 20 clips, 9:16 1080x1920, 15 to 45 s 
 each one complete on its own with a hook in the first 2 s. Talking footage: transcribe, pick
 the strongest self-contained moments (the ClipsAI `ClipFinder` + `pick_clips()` approach), cut
 with `render_clip`. B-roll or product footage: short edits to music with a text hook card.
-`captions` add-on: burned-in word-by-word captions. Also write `out/captions.md` with a
+Captions are included in every pack: always burn in word-by-word captions on clips with
+speech. Also write `out/captions.md` with a
 ready-to-post caption and 3 to 5 hashtags per clip.
 
 ### Website (`website`)

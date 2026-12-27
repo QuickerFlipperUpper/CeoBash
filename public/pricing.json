@@ -23,14 +23,13 @@
     {
       "id": "reels",
       "name": "Short-form social pack",
-      "blurb": "Reels, TikToks and Shorts cut from your footage, ready to post.",
+      "blurb": "Reels, TikToks and Shorts cut from your footage, ready to post. Captions included.",
       "options": [
         { "id": "count", "type": "choice", "label": "Clips", "choices": [
-          { "id": "c5", "label": "5 clips", "price": 400 },
-          { "id": "c10", "label": "10 clips", "price": 750 },
-          { "id": "c20", "label": "20 clips", "price": 1400 }
-        ] },
-        { "id": "captions", "type": "addon", "label": "Burned-in captions", "price": 75 }
+          { "id": "c5", "label": "5 clips with captions", "price": 400 },
+          { "id": "c10", "label": "10 clips with captions", "price": 750 },
+          { "id": "c20", "label": "20 clips with captions", "price": 1400 }
+        ] }
       ]
     },
     {
@@ -89,7 +88,7 @@
     } },
     "growth": { "items": {
       "video": { "on": true, "options": { "length": "m3", "cutdowns": true } },
-      "reels": { "on": true, "options": { "count": "c20", "captions": true } },
+      "reels": { "on": true, "options": { "count": "c20" } },
       "ads": { "on": true },
       "social": { "on": true, "options": { "plan": "p3" } }
     } },
