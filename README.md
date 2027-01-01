@@ -44,7 +44,8 @@ Worker secrets on `moneymakersmen-api`, set with `cd api && npx wrangler secret 
 
 - `LEAD_INBOX`: where leads, orders and approval emails go.
 - `REPLY_TO`: reply-to address on emails to clients.
-- `ADMIN_KEY`: signs the owner's links and authorizes the builder. The Mac keeps the same
+- `ADMIN_KEY`: signs the owner's links and authorizes the builder. Owner links in emails
+  expire after 14 days; opening one gives the order page fresh links for another 14 days. The Mac keeps the same
   value in `~/.config/m3/admin_key` (mode 600).
 - `STRIPE_SECRET_KEY`: from dashboard.stripe.com > Developers > API keys.
 

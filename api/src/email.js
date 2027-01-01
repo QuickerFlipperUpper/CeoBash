@@ -6,7 +6,7 @@ const BRAND = "M3 Media";
 function layout(title, bodyHtml) {
   return `<!doctype html><html><body style="margin:0;background:#f4f5f8;font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#15192a">
 <div style="max-width:560px;margin:0 auto;padding:24px">
-<div style="font-weight:800;font-size:18px;margin-bottom:16px"><span style="background:#f5b83d;color:#07090f;border-radius:6px;padding:2px 6px">M3</span> ${BRAND}</div>
+<div style="font-weight:800;font-size:18px;margin-bottom:16px"><span style="background:#f5b83d;color:#07090f;border-radius:6px;padding:2px 6px">M3</span> Media</div>
 <div style="background:#fff;border-radius:14px;padding:24px;border:1px solid #e3e6ef">
 <h1 style="font-size:20px;margin:0 0 12px">${esc(title)}</h1>
 ${bodyHtml}
@@ -26,21 +26,35 @@ function quoteTable(quote) {
   const totals = [
     quote.oneTime ? ["Project total", money(quote.oneTime)] : null,
     quote.monthly ? ["Monthly services", `${money(quote.monthly)}/mo`] : null,
-    ["Due to start", money(quote.dueToday)],
+    [dueToStartLabel(quote), money(quote.dueToday)],
     quote.dueAtDelivery ? ["Due at delivery", money(quote.dueAtDelivery)] : null,
   ]
     .filter(Boolean)
     .map(([k, v]) => `<tr><td style="padding:4px 0;font-weight:700">${k}</td><td style="padding:4px 0;text-align:right;font-weight:700">${v}</td></tr>`)
     .join("");
-  return `<table style="width:100%;border-collapse:collapse;font-size:14px">${rows}<tr><td colspan="2"><hr style="border:0;border-top:1px solid #e3e6ef"></td></tr>${totals}</table>`;
+  return `<table style="width:100%;border-collapse:collapse;font-size:14px">${rows}<tr><td colspan="2"><hr style="border:0;border-top:1px solid #e3e6ef"></td></tr>${totals}</table>${quote.monthly ? `<p style="color:#4a5068;font-size:13px">${esc(monthlyNote(quote))}</p>` : ""}`;
+}
+
+// "Due to start (50% deposit + first month)" so the client sees what the number is made of.
+function dueToStartLabel(quote) {
+  const pct = quote.depositPercent || 50;
+  if (quote.oneTime && quote.monthly) return `Due to start (${pct}% deposit + first month)`;
+  if (quote.monthly) return "Due to start (first month)";
+  return `Due to start (${pct}% deposit)`;
+}
+
+function monthlyNote(quote) {
+  return `Monthly services (${money(quote.monthly)}/mo) are billed again every month, starting one month after you pay to start. To change or stop a monthly service, reply to this email.`;
 }
 
 function quoteText(quote) {
   return (
     quote.lines.map((l) => `- ${l.service}: ${l.label} ${money(l.amount)}${l.monthly ? "/mo" : ""}`).join("\n") +
-    `\nDue to start: ${money(quote.dueToday)}` +
+    (quote.oneTime ? `\nProject total: ${money(quote.oneTime)}` : "") +
+    (quote.monthly ? `\nMonthly services: ${money(quote.monthly)}/mo` : "") +
+    `\n${dueToStartLabel(quote)}: ${money(quote.dueToday)}` +
     (quote.dueAtDelivery ? `\nDue at delivery: ${money(quote.dueAtDelivery)}` : "") +
-    (quote.monthly ? `\nMonthly: ${money(quote.monthly)}/mo` : "")
+    (quote.monthly ? `\n${monthlyNote(quote)}` : "")
   );
 }
 
@@ -61,6 +75,8 @@ async function send(env, { to, subject, html, text, replyTo, fromName = BRAND })
     return false;
   }
 }
+
+const firstName = (order) => String(order.client_name || "").trim().split(/\s+/)[0] || "there";
 
 const toOwner = (env, msg) => send(env, { ...msg, to: env.LEAD_INBOX, fromName: "M3 Orders" });
 const toClient = (env, order, msg) => send(env, { ...msg, to: order.client_email, replyTo: env.REPLY_TO });
@@ -92,8 +108,8 @@ export async function quoteCreated(env, order, quote, startedCheckout) {
     }),
     toClient(env, order, {
       subject: `Your M3 Media quote (${order.id})`,
-      html: layout(`Your quote, ${order.client_name.split(" ")[0]}`, `<p>Thanks for choosing ${BRAND}. Here's your quote. Your project page is where you pay, upload your footage and photos, and download your finished work.</p>${quoteTable(quote)}${button(portal, "Open your project page")}<p style="color:#7a8199;font-size:13px">Questions? Just reply to this email.</p>`),
-      text: `Here's your M3 Media quote:\n${quoteText(quote)}\n\nYour project page (pay, upload files, get your finished work): ${portal}`,
+      html: layout(`Hi ${firstName(order)}, here's your quote`, `<p>Thanks for choosing ${BRAND}. Your project page is where you pay, upload your footage and photos, and download your finished work.</p>${quoteTable(quote)}${button(portal, "Open your project page")}<p style="color:#7a8199;font-size:13px">Questions? Just reply to this email.</p>`),
+      text: `Hi ${firstName(order)}, here's your M3 Media quote:\n${quoteText(quote)}\n\nYour project page (pay, upload files, get your finished work): ${portal}`,
     }),
   ]);
 }
@@ -110,8 +126,8 @@ export async function depositPaid(env, order, amountCents) {
     }),
     toClient(env, order, {
       subject: `Payment received: let's get started (${order.id})`,
-      html: layout("Payment received. Thank you!", `<p>We've got your payment. Next step: upload your footage, photos and logo, and answer a few quick questions so we can build exactly what you need.</p>${button(portal, ready ? "View your project" : "Upload your files")}`),
-      text: `Payment received, thank you! Upload your files and answer a few questions here: ${portal}`,
+      html: layout("Payment received. Thank you!", `<p>We've got your payment of <b>${money(amountCents / 100)}</b>.</p><p>Next step: upload your footage, photos and logo, and answer a few quick questions so we can build exactly what you need.</p>${button(portal, ready ? "View your project" : "Upload your files")}`),
+      text: `We've got your payment of ${money(amountCents / 100)}, thank you! Upload your files and answer a few questions here: ${portal}`,
     }),
   ]);
 }
@@ -146,14 +162,26 @@ export async function previewReady(env, order) {
 export async function delivered(env, order, quote) {
   const portal = portalUrl(env, order);
   const balance = order.balance_paid ? 0 : quote.oneTime - quote.deposit;
+  // "Your site is live" only for an order that published a client site; any other link is a preview.
+  const link = order.preview_url
+    ? order.site_slug
+      ? ` Your site is live at <a href="${esc(order.preview_url)}">${esc(order.preview_url)}</a>.`
+      : ` Preview it here: <a href="${esc(order.preview_url)}">${esc(order.preview_url)}</a>.`
+    : "";
+  const linkText = order.preview_url ? `\n${order.site_slug ? "Your site" : "Preview"}: ${order.preview_url}` : "";
   await toClient(env, order, {
     subject: `Your project is ready (${order.id})`,
-    html: layout("Your project is ready!", `<p>Your finished work from ${BRAND} is ready to view and download.${order.preview_url ? ` Your site is live at <a href="${esc(order.preview_url)}">${esc(order.preview_url)}</a>.` : ""}</p>${balance > 0 ? `<p>The remaining balance of <b>${money(balance)}</b> can be paid on your project page.</p>` : ""}${button(portal, "View and download")}`),
-    text: `Your project is ready: ${portal}${balance > 0 ? `\nRemaining balance: ${money(balance)}` : ""}`,
+    html: layout("Your project is ready!", balance > 0
+      ? `<p>Your finished work from ${BRAND} is ready to view.${link}</p><p>Pay the remaining balance of <b>${money(balance)}</b> on your project page and your downloads unlock right away.</p>${button(portal, "Pay and download")}`
+      : `<p>Your finished work from ${BRAND} is ready to view and download.${link}</p>${button(portal, "View and download")}`),
+    text: balance > 0
+      ? `Your project is ready.${linkText}\nPay the remaining balance of ${money(balance)} on your project page to unlock your downloads: ${portal}`
+      : `Your project is ready: ${portal}${linkText}`,
   });
 }
 
 export async function balancePaid(env, order, amountCents) {
+  const quote = order.quote_json ? JSON.parse(order.quote_json) : null;
   const admin = await adminUrl(env, order.id);
   await Promise.all([
     toOwner(env, {
@@ -163,8 +191,8 @@ export async function balancePaid(env, order, amountCents) {
     }),
     toClient(env, order, {
       subject: `Thank you! Payment received (${order.id})`,
-      html: layout("Thank you!", `<p>We received your final payment. It was a pleasure working with you. Your files stay available on your project page.</p>${button(portalUrl(env, order), "Your project page")}`),
-      text: `Thank you! Final payment received. Your project page: ${portalUrl(env, order)}`,
+      html: layout("Thank you!", `<p>We received your final payment of <b>${money(amountCents / 100)}</b>. It was a pleasure working with you. Your files stay available on your project page.</p>${quote?.monthly ? `<p>${esc(monthlyNote(quote))}</p>` : ""}${button(portalUrl(env, order), "Your project page")}`),
+      text: `Thank you! Final payment of ${money(amountCents / 100)} received.${quote?.monthly ? " " + monthlyNote(quote) : ""} Your project page: ${portalUrl(env, order)}`,
     }),
   ]);
 }

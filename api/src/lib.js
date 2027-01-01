@@ -82,12 +82,27 @@ export function portalUrl(env, order) {
   return `${env.PORTAL_ORIGIN}/o/${order.id}?t=${order.token}`;
 }
 
-export async function adminSig(env, orderId) {
-  return hmacHex(env.ADMIN_KEY, `admin:${orderId}`);
+// Owner links in emails expire, so an old or forwarded email can't open the order page forever.
+export const ADMIN_LINK_DAYS = 14;
+
+export async function adminSig(env, orderId, exp) {
+  return hmacHex(env.ADMIN_KEY, `admin:${orderId}:${exp}`);
+}
+
+export function adminExp(days = ADMIN_LINK_DAYS) {
+  return String(Math.floor(Date.now() / 1000) + days * 86400);
+}
+
+// True when sig is valid for this order and exp hasn't passed.
+export async function adminSigValid(env, orderId, sig, exp) {
+  if (!sig || !/^\d{9,11}$/.test(String(exp || ""))) return false;
+  if (Number(exp) < Date.now() / 1000) return false;
+  return safeEqual(sig, await adminSig(env, orderId, exp));
 }
 
 export async function adminUrl(env, orderId) {
-  return `${env.PORTAL_ORIGIN}/admin/o/${orderId}?sig=${await adminSig(env, orderId)}`;
+  const exp = adminExp();
+  return `${env.PORTAL_ORIGIN}/admin/o/${orderId}?exp=${exp}&sig=${await adminSig(env, orderId, exp)}`;
 }
 
 // ---- Database helpers ----
